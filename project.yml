@@ -1,0 +1,64 @@
+name: EnglishListeningTool
+options:
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "13.0"
+settings:
+  base:
+    SWIFT_VERSION: 6.0
+    PRODUCT_BUNDLE_IDENTIFIER: com.tableapp.englishlisteningtool
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 1.0
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  EnglishListeningTool:
+    type: application
+    platform: macOS
+    sources:
+      - path: EnglishListeningToolApp/Sources
+      - path: EnglishListeningToolApp/Assets.xcassets
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_FILE: EnglishListeningToolApp/Info.plist
+        PRODUCT_NAME: EnglishListeningTool
+    preBuildScripts:
+      - name: Bundle english_tool Payload
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          SRC_ROOT="${SRCROOT}/english_tool/"
+          DST_ROOT="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/english_tool/"
+
+          if [ ! -d "${SRC_ROOT}" ]; then
+            echo "ERROR: missing ${SRC_ROOT}"
+            exit 1
+          fi
+
+          mkdir -p "${DST_ROOT}"
+
+          rsync -a --delete \
+            --exclude '.venv/' \
+            --exclude 'logs/' \
+            --exclude 'share_pack/' \
+            --exclude 'share_pack_backup_*/' \
+            --exclude 'dist/' \
+            --exclude 'mac_app/' \
+            --exclude '__pycache__/' \
+            --exclude '.tmp/' \
+            --exclude '_backup_hotfix_*/' \
+            "${SRC_ROOT}" "${DST_ROOT}"
+
+          rm -rf "${DST_ROOT}/.venv" \
+                 "${DST_ROOT}/logs" \
+                 "${DST_ROOT}/share_pack" \
+                 "${DST_ROOT}/dist" \
+                 "${DST_ROOT}/mac_app" \
+                 "${DST_ROOT}/__pycache__" \
+                 "${DST_ROOT}/.tmp" \
+                 "${DST_ROOT}/_backup_hotfix_20251223_084708" \
+                 "${DST_ROOT}/_backup_hotfix_20251223_084712"
+          rm -rf "${DST_ROOT}"/share_pack_backup_*

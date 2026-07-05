@@ -1,0 +1,39 @@
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+dist/
+
+# Local media, generated subtitles, indexes, logs, and model files.
+[Bb][Bb][Cc]*/
+33cvb.png
+*.pdf
+english_tool/mp3/*
+english_tool/pdf/*
+english_tool/vtt/*
+english_tool/logs/*
+english_tool/models/*
+english_tool/share_pack/
+english_tool/share_pack_backup_*/
+english_tool/_backup_*/
+english_tool/.tmp/
+english_tool/.venv/
+english_tool/dist/
+english_tool/lessons.js
+english_tool/lessons.json
+english_tool/name_map.tsv
+english_tool/中语言包*
+
+# SwiftPM and app packaging outputs.
+english_tool/mac_app/.build/
+english_tool/mac_app/.swift_home/
+english_tool/mac_app/.app_resources/
+english_tool/mac_app/dist/
+
+# Keep placeholder folders in the repository.
+!english_tool/mp3/.gitkeep
+!english_tool/pdf/.gitkeep
+!english_tool/vtt/.gitkeep
+!english_tool/logs/.gitkeep
+!english_tool/models/.gitkeep

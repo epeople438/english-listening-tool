@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>English Listening</title>
+  <link rel="stylesheet" href="style.css?v=20260420b" />
+  <script src="../lessons.js"></script>
+</head>
+<body data-theme="light">
+  <div class="app">
+
+    <!-- ============ Top bar ============ -->
+    <header class="appbar">
+      <div class="appbar-left">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-name">English&nbsp;Listening</span>
+        </div>
+
+        <button id="groupBtn" class="group-pill" title="切换 / 新建资料组">
+          <span id="groupName" class="group-pill-name">—</span>
+          <span id="groupStats" class="group-pill-stats"></span>
+          <svg viewBox="0 0 20 20" class="chev"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="appbar-right">
+        <button class="act" id="actAddMp3" title="导入 MP3 到当前资料组">
+          <svg viewBox="0 0 20 20" class="icon"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+          <span>MP3</span>
+        </button>
+        <button class="act" id="actAddPdf" title="导入 PDF 讲义">
+          <svg viewBox="0 0 20 20" class="icon"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+          <span>PDF</span>
+        </button>
+        <button class="act primary" id="actGenerate" title="为当前组生成字幕（英 / 中英）">
+          <svg viewBox="0 0 20 20" class="icon"><path d="M4 5h12M4 10h12M4 15h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+          <span>生成字幕</span>
+        </button>
+
+        <div class="divider"></div>
+
+        <button class="act ghost" id="actExport" title="导出当前组为资料包（zip）">导出包</button>
+        <button class="act ghost" id="actImportPack" title="导入朋友分享的资料包">导入包</button>
+
+        <div class="divider"></div>
+
+        <button class="icon-btn" id="btnHelp" title="快捷键 / 帮助">
+          <svg viewBox="0 0 20 20" class="icon"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 14v-1.5c0-1 .5-1.5 1.4-2.1.9-.6 1.6-1.3 1.6-2.4C13 6.9 11.7 6 10 6s-3 .9-3 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="16.3" r="0.9" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="切换主题">
+          <svg viewBox="0 0 20 20" class="icon"><path d="M14.5 12.5A6 6 0 018 5.2a6 6 0 109.3 8.5 6 6 0 01-2.8-1.2z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 20 20" class="search-icon"><circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="search" placeholder="搜索课程..." />
+      </div>
+      <div id="lessonList" class="lesson-list"></div>
+      <div id="libraryEmpty" class="library-empty hidden">
+        <div class="empty-title">还没有课程</div>
+        <div class="empty-hint">点击上方 <b>+ MP3</b> 导入音频，再点 <b>生成字幕</b> 即可。</div>
+      </div>
+    </aside>
+
+    <!-- ============ Main stage ============ -->
+    <main class="stage">
+      <div class="stage-head">
+        <div id="currentTitle" class="stage-title">选择课程开始精听</div>
+        <div id="currentMeta" class="stage-meta"></div>
+      </div>
+
+      <section class="cue-hero">
+        <div id="currentCue" class="cue-hero-text">—</div>
+        <div id="currentCueZh" class="cue-hero-zh"></div>
+      </section>
+
+      <section class="player-card">
+        <audio id="audio" preload="metadata"></audio>
+
+        <div class="progress-row">
+          <span id="tCur" class="t-time">00:00</span>
+          <div id="progressTrack" class="progress-track">
+            <div id="progressBuffer" class="progress-buffer"></div>
+            <div id="progressFill" class="progress-fill"></div>
+            <div id="abMarkA" class="ab-mark ab-a hidden"></div>
+            <div id="abMarkB" class="ab-mark ab-b hidden"></div>
+            <div id="progressThumb" class="progress-thumb"></div>
+          </div>
+          <span id="tDur" class="t-time">00:00</span>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-left">
+            <button class="ctrl-btn" id="btnPrevCue" title="上一句 (J)">
+              <svg viewBox="0 0 24 24" class="icon lg"><path d="M7 5v14M19 5l-9 7 9 7z" fill="currentColor"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btnBack10" title="后退 5 秒 (←)">
+              <svg viewBox="0 0 24 24" class="icon lg"><path d="M12 5V2L7 6l5 4V7a6 6 0 11-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="17" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor">5</text></svg>
+            </button>
+            <button class="ctrl-btn play" id="btnPlay" title="播放 / 暂停 (Space)">
+              <svg viewBox="0 0 24 24" class="icon xl" id="iconPlay"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 24 24" class="icon xl hidden" id="iconPause"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btnFwd10" title="前进 5 秒 (→)">
+              <svg viewBox="0 0 24 24" class="icon lg"><path d="M12 5V2l5 4-5 4V7a6 6 0 106 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="17" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor">5</text></svg>
+            </button>
+            <button class="ctrl-btn" id="btnNextCue" title="下一句 (L)">
+              <svg viewBox="0 0 24 24" class="icon lg"><path d="M17 5v14M5 5l9 7-9 7z" fill="currentColor"/></svg>
+            </button>
+          </div>
+
+          <div class="ctrl-right">
+            <div class="speed-wrap" title="倍速">
+              <button class="chip-btn" id="btnSpeed">1.0×</button>
+              <div id="speedPop" class="popover hidden">
+                <div class="speed-opt" data-v="0.5">0.5×</div>
+                <div class="speed-opt" data-v="0.75">0.75×</div>
+                <div class="speed-opt active" data-v="1.0">1.0×</div>
+                <div class="speed-opt" data-v="1.25">1.25×</div>
+                <div class="speed-opt" data-v="1.5">1.5×</div>
+                <div class="speed-opt" data-v="2.0">2.0×</div>
+              </div>
+            </div>
+            <div class="vol-wrap">
+              <svg viewBox="0 0 20 20" class="icon"><path d="M4 7h3l4-3v12l-4-3H4V7z" fill="currentColor"/><path d="M14 7c1 1 1 5 0 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input type="range" id="volume" min="0" max="1" step="0.01" value="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <div class="mode-group" role="tablist" aria-label="字幕模式">
+            <button class="mode-chip active" data-sub="en">英文</button>
+            <button class="mode-chip" data-sub="bi">中英</button>
+            <button class="mode-chip" data-sub="zh">中文</button>
+            <button class="mode-chip" data-sub="off">隐藏</button>
+          </div>
+          <div class="mode-group" role="tablist" aria-label="听力模式">
+            <button class="mode-chip active" data-mode="free" title="自由听">自由</button>
+            <button class="mode-chip" data-mode="loop" title="单句循环 (R)">单句循环</button>
+            <button class="mode-chip" data-mode="ab" title="A-B 复读 (B)">A-B 复读</button>
+            <button class="mode-chip" data-mode="blind" title="盲听：隐藏英文，只显中文">盲听</button>
+            <button class="mode-chip" data-mode="dictation" title="听写：隐藏全部字幕">听写</button>
+          </div>
+          <div class="mode-status" id="modeStatus"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ Right pane ============ -->
+    <aside class="rightpane">
+      <div class="tabs">
+        <button class="tab active" data-tab="script">脚本</button>
+        <button class="tab" data-tab="pdf" id="tabPdf">讲义</button>
+      </div>
+      <div class="tab-panels">
+        <div class="tab-panel active" data-tab="script">
+          <div id="cueList" class="cue-list"></div>
+          <div id="cueEmpty" class="cue-empty hidden">
+            <div>本课还没有字幕</div>
+            <div class="small">点顶栏「生成字幕」开始批量生成</div>
+          </div>
+        </div>
+        <div class="tab-panel" data-tab="pdf">
+          <div id="pdfEmpty" class="cue-empty">
+            <div>没有讲义 PDF</div>
+            <div class="small">通过顶栏「+ PDF」导入同名 PDF 讲义</div>
+          </div>
+          <iframe id="pdfFrame" class="pdf-frame hidden" title="PDF"></iframe>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ============ Task Center (slide-in) ============ -->
+  <aside id="taskCenter" class="taskcenter hidden">
+    <div class="tc-head">
+      <div class="tc-title">处理任务</div>
+      <div class="tc-right">
+        <button id="tcMin" class="icon-btn" title="最小化">
+          <svg viewBox="0 0 20 20" class="icon"><path d="M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button id="tcClose" class="icon-btn" title="关闭">
+          <svg viewBox="0 0 20 20" class="icon"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="tcSummary" class="tc-summary"></div>
+    <div id="tcList" class="tc-list"></div>
+    <details class="tc-log">
+      <summary>查看详细日志</summary>
+      <pre id="tcRawLog"></pre>
+    </details>
+  </aside>
+  <button id="tcFab" class="tc-fab hidden" title="打开任务中心">
+    <svg viewBox="0 0 20 20" class="icon"><path d="M4 6h12M4 10h12M4 14h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span id="tcFabCount"></span>
+  </button>
+
+  <!-- ============ Group popover ============ -->
+  <div id="groupPop" class="popover group-pop hidden" style="background:#ffffff; border:1px solid #e7e4d9; border-radius:16px; box-shadow:0 10px 40px rgba(60,50,30,.10), 0 2px 6px rgba(60,50,30,.05); z-index:300;">
+    <div class="gp-head">
+      <span>资料组</span>
+      <button class="mini-link" id="gpNew">+ 新建</button>
+    </div>
+    <div id="gpList" class="gp-list"></div>
+    <div class="gp-foot">
+      <button class="mini-link" id="gpImport">导入资料包…</button>
+      <button class="mini-link" id="gpReveal">在访达打开</button>
+      <button class="mini-link danger" id="gpDelete">删除当前</button>
+    </div>
+  </div>
+
+  <!-- ============ Generic modal ============ -->
+  <div id="modalRoot" class="modal-root hidden">
+    <div class="modal-backdrop"></div>
+    <div id="modalCard" class="modal-card">
+      <div id="modalTitle" class="modal-title"></div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFoot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastRoot" class="toast-root"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

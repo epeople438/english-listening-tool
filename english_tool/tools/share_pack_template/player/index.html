@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>English Listening Player (Offline)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="../lessons.js"></script>
+</head>
+<body data-theme="dark">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="title">课程列表</div>
+        <input id="search" placeholder="搜索课程..." />
+      </div>
+      <div id="lessonList" class="lesson-list"></div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div id="currentTitle" class="current-title">请选择课程</div>
+        </div>
+        <div class="topbar-right">
+          <label>字幕</label>
+          <select id="subtitleMode">
+            <option value="en">英文</option>
+            <option value="bi">中英</option>
+            <option value="off">隐藏</option>
+          </select>
+
+          <label style="margin-left:10px;">主题</label>
+          <select id="theme">
+            <option value="dark">深色</option>
+            <option value="light">浅色</option>
+          </select>
+
+          <button id="togglePdf" class="ghost" title="显示/隐藏讲义">讲义</button>
+
+          <label style="margin-left:10px;">倍速</label>
+          <select id="speed">
+            <option>0.75</option>
+            <option selected>1.0</option>
+            <option>1.25</option>
+            <option>1.5</option>
+          </select>
+          <button id="back10">↺ 10s</button>
+          <button id="fwd10">10s ↻</button>
+        </div>
+      </div>
+
+      <section class="panel-player">
+        <audio id="audio" controls preload="metadata"></audio>
+        <div class="current-sub">
+          <div id="currentCue" class="cue-text">准备开始精听...</div>
+        </div>
+      </section>
+
+      <section id="grid" class="grid pdf-hidden">
+        <div class="panel">
+          <div class="panel-title">全文脚本</div>
+          <div id="cueList" class="cue-list"></div>
+        </div>
+
+        <div id="pdfPanel" class="panel pdf-panel hidden">
+          <div class="panel-title">
+            <span>讲义 PDF</span>
+            <a id="openPdf" href="#" target="_blank" class="open-link">全屏查看 ↗</a>
+          </div>
+          <iframe id="pdfFrame" class="pdf-frame" title="PDF"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
